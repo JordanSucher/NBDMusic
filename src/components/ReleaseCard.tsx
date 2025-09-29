@@ -634,7 +634,7 @@ export default function ReleaseCard({ release, onDelete, isDeleting }: ReleaseCa
                       }
                     })}
                     style={{
-                      padding: isMobile ? '8px' : '4px 8px',
+                      padding: isMobile ? '6px 8px' : '4px 8px',
                       margin: '2px 0',
                       backgroundColor: isActiveGlobalTrack ? '#FFFF00' : '#f5f5f5',
                       color: isActiveGlobalTrack ? '#000' : '#000',
@@ -649,7 +649,7 @@ export default function ReleaseCard({ release, onDelete, isDeleting }: ReleaseCa
                       gap: '8px',
                       flexWrap: 'nowrap',
                       ...(isMobile && {
-                        minHeight: '44px', // Minimum touch target size
+                        minHeight: '36px', // Reduced minimum touch target size
                         alignItems: 'center',
                         WebkitUserSelect: 'none',
                         userSelect: 'none',
