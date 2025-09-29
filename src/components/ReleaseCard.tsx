@@ -668,11 +668,12 @@ export default function ReleaseCard({ release, onDelete, isDeleting }: ReleaseCa
                       }
                     }}
                   >
-                  <span style={{ 
-                    flex: '1', 
-                    minWidth: '0', 
-                    overflow: 'hidden', 
-                    textOverflow: 'ellipsis'
+                  <span style={{
+                    flex: '1',
+                    minWidth: '0',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap'
                   }}>
                     {track.trackNumber}. {track.title}
                     {track.lyrics && (
@@ -735,33 +736,39 @@ export default function ReleaseCard({ release, onDelete, isDeleting }: ReleaseCa
                     </div>
                     
                     {/* Track Action Menu */}
-                    <TrackActionMenu
-                      track={{
-                        id: track.id,
-                        title: track.title,
-                        artist: release.user.username,
-                        fileUrl: track.fileUrl,
-                        duration: track.duration,
-                        trackNumber: track.trackNumber,
-                        releaseId: release.id,
-                        releaseTitle: release.title,
-                        listenCount: track._count?.listens || 0,
-                        lyrics: track.lyrics
-                      }}
-                      isOpen={openMenuId === track.id}
-                      onToggle={() => setOpenMenuId(openMenuId === track.id ? null : track.id)}
-                      onClose={() => setOpenMenuId(null)}
-                      context="release"
-                      releaseInfo={{
-                        id: release.id,
-                        title: release.title,
-                        artist: release.user.username,
-                        artworkUrl: release.artworkUrl
-                      }}
-                      showLikeAction={true}
-                      isLiked={likedTracks.has(track.id)}
-                      onLikeChange={handleLikeChange}
-                    />
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      onTouchStart={(e) => e.stopPropagation()}
+                      onTouchEnd={(e) => e.stopPropagation()}
+                    >
+                      <TrackActionMenu
+                        track={{
+                          id: track.id,
+                          title: track.title,
+                          artist: release.user.username,
+                          fileUrl: track.fileUrl,
+                          duration: track.duration,
+                          trackNumber: track.trackNumber,
+                          releaseId: release.id,
+                          releaseTitle: release.title,
+                          listenCount: track._count?.listens || 0,
+                          lyrics: track.lyrics
+                        }}
+                        isOpen={openMenuId === track.id}
+                        onToggle={() => setOpenMenuId(openMenuId === track.id ? null : track.id)}
+                        onClose={() => setOpenMenuId(null)}
+                        context="release"
+                        releaseInfo={{
+                          id: release.id,
+                          title: release.title,
+                          artist: release.user.username,
+                          artworkUrl: release.artworkUrl
+                        }}
+                        showLikeAction={true}
+                        isLiked={likedTracks.has(track.id)}
+                        onLikeChange={handleLikeChange}
+                      />
+                    </div>
                   </div>
                   </div>
                   {track.lyrics && expandedLyrics[track.id] && (
