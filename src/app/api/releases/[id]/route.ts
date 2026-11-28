@@ -189,7 +189,12 @@ export async function PUT(
     const tracksToDelete: string[] = []
     const tracksToUpdate: Array<{ id: string, title: string, trackNumber: number, lyrics: string }> = []
 
+    // Only ever touch tracks that actually belong to this release
+    const ownedTrackIds = new Set(existingRelease.tracks.map(t => t.id))
+
     existingTracks.forEach((track) => {
+      if (!ownedTrackIds.has(track.id)) return
+
       if (track.toDelete) {
         tracksToDelete.push(track.id)
       } else {
@@ -245,7 +250,7 @@ export async function PUT(
     // Update existing tracks
     for (const track of tracksToUpdate) {
       await db.track.update({
-        where: { id: track.id },
+        where: { id: track.id, releaseId: id },
         data: {
           title: track.title,
           trackNumber: track.trackNumber,

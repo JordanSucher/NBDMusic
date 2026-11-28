@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth/next"
 import { db } from "@/lib/db"
 import { authOptions } from "@/lib/auth"
+import { isAdminEmail } from "@/lib/admin"
 
 export async function POST(request: NextRequest) {
   try {
@@ -23,10 +24,25 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Update the track's duration
-    const updatedTrack = await db.track.update({
+    // Admins may overwrite any duration. Everyone else (the player's automatic
+    // backfill) may only fill in a duration that is currently missing.
+    const isAdmin = isAdminEmail(session.user.email)
+    const result = await db.track.updateMany({
+      where: isAdmin
+        ? { id: trackId }
+        : { id: trackId, OR: [{ duration: null }, { duration: 0 }] },
+      data: { duration: Math.floor(duration) }
+    })
+
+    if (result.count === 0) {
+      return NextResponse.json(
+        { error: isAdmin ? "Track not found" : "Track not found or already has a duration" },
+        { status: isAdmin ? 404 : 409 }
+      )
+    }
+
+    const updatedTrack = await db.track.findUnique({
       where: { id: trackId },
-      data: { duration: Math.floor(duration) },
       select: { id: true, title: true, duration: true }
     })
 

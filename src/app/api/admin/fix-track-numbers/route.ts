@@ -1,18 +1,12 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getServerSession } from "next-auth/next"
 import { db } from "@/lib/db"
-import { authOptions } from "@/lib/auth"
+import { requireAdmin } from "@/lib/admin"
 
 export async function POST(request: NextRequest) {
   try {
     // Check authentication
-    const session = await getServerSession(authOptions)
-    if (!session?.user) {
-      return NextResponse.json(
-        { error: "You must be logged in" },
-        { status: 401 }
-      )
-    }
+    const { error: authError } = await requireAdmin()
+    if (authError) return authError
 
     const { releaseId } = await request.json()
 

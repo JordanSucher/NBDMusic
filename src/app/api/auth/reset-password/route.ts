@@ -49,8 +49,8 @@ export async function POST(request: NextRequest) {
     }
 
     // Find the user
-    const user = await db.user.findUnique({
-      where: { email: resetTokenRecord.email }
+    const user = await db.user.findFirst({
+      where: { email: { equals: resetTokenRecord.email, mode: "insensitive" } }
     })
 
     if (!user) {

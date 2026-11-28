@@ -4,7 +4,8 @@ import { db } from "@/lib/db"
 
 export async function POST(request: NextRequest) {
   try {
-    const { email, username, password, displayName, bio, url } = await request.json()
+    const { email: rawEmail, username, password, displayName, bio, url } = await request.json()
+    const email = typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : rawEmail
 
     // Validate input
     if (!email || !username || !password) {
@@ -25,7 +26,7 @@ export async function POST(request: NextRequest) {
     const existingUser = await db.user.findFirst({
       where: {
         OR: [
-          { email: email },
+          { email: { equals: email, mode: "insensitive" } },
           { username: username }
         ]
       }

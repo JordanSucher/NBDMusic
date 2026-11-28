@@ -15,8 +15,8 @@ export async function POST(request: NextRequest) {
     }
 
     // Check if user exists
-    const user = await db.user.findUnique({
-      where: { email: email.toLowerCase().trim() }
+    const user = await db.user.findFirst({
+      where: { email: { equals: email.trim(), mode: "insensitive" } }
     })
 
     if (!user) {
@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
     // Save reset token to database
     await db.passwordResetToken.create({
       data: {
-        email: email.toLowerCase().trim(),
+        email: user.email,
         token: resetToken,
         expires: expires,
       }
@@ -43,11 +43,11 @@ export async function POST(request: NextRequest) {
     // Send password reset email
     const baseUrl = process.env.BASE_URL || process.env.NEXTAUTH_URL || 'http://localhost:3000'
     const resetUrl = `${baseUrl}/reset-password?token=${resetToken}`
-    const emailData = createPasswordResetEmail(resetUrl, email)
+    const emailData = createPasswordResetEmail(resetUrl, user.email)
     
     try {
       await sendEmail({
-        to: email,
+        to: user.email,
         subject: emailData.subject,
         html: emailData.html
       })
