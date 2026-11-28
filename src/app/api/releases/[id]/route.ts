@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server"
+import { NextRequest, NextResponse, after } from "next/server"
 import { getServerSession } from "next-auth/next"
 import { deleteBlobsIfUnused, isBlobStorageUrl } from "@/lib/blob"
 import { parseTagNames } from "@/lib/tags"
@@ -286,8 +286,9 @@ export async function PUT(
       }
     }
 
-    // Database no longer references the old files; remove any nobody else uses
-    await deleteBlobsIfUnused(blobsToMaybeDelete)
+    // Database no longer references the old files; remove any nobody else
+    // uses. Runs after the response so a slow storage API can't hang the save.
+    after(() => deleteBlobsIfUnused(blobsToMaybeDelete))
 
     // Get final track count
     const finalTrackCount = await db.track.count({
@@ -386,11 +387,12 @@ export async function DELETE(
       where: { id: releaseId }
     })
 
-    // Now remove the files, skipping any another track/release still uses
-    await deleteBlobsIfUnused([
+    // Now remove the files, skipping any another track/release still uses.
+    // Runs after the response so a slow storage API can't hang the delete.
+    after(() => deleteBlobsIfUnused([
       ...release.tracks.map(track => track.fileUrl),
       release.artworkUrl
-    ])
+    ]))
 
     return NextResponse.json({
       message: "Release deleted successfully",
