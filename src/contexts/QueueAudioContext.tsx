@@ -519,7 +519,17 @@ export function QueueAudioProvider({ children }: { children: ReactNode }) {
   }, [currentQueue]);
 
 
-  // Set up media session action handlers
+  // Set up media session action handlers (lock screen / notification buttons).
+  // Registered once; the refs always point at the latest track functions.
+  // (prevTrack changes on every time update, so depending on it directly
+  // re-registered the handlers several times a second - costly in the app.)
+  const nextTrackRef = useRef(nextTrack);
+  const prevTrackRef = useRef(prevTrack);
+  useEffect(() => {
+    nextTrackRef.current = nextTrack;
+    prevTrackRef.current = prevTrack;
+  }, [nextTrack, prevTrack]);
+
   useEffect(() => {
     if (mediaSession.available()) {
       mediaSession.setActionHandler('play', () => {
@@ -531,11 +541,11 @@ export function QueueAudioProvider({ children }: { children: ReactNode }) {
       });
       
       mediaSession.setActionHandler('previoustrack', () => {
-        prevTrack();
+        prevTrackRef.current();
       });
       
       mediaSession.setActionHandler('nexttrack', () => {
-        nextTrack();
+        nextTrackRef.current();
       });
       
       mediaSession.setActionHandler('seekto', (details) => {
@@ -544,7 +554,7 @@ export function QueueAudioProvider({ children }: { children: ReactNode }) {
         }
       });
     }
-  }, [nextTrack, prevTrack]);
+  }, []);
 
   return (
     <QueueAudioContext.Provider
