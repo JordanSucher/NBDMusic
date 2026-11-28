@@ -191,6 +191,24 @@ export default function Header() {
               e.currentTarget.style.color = '#0000ff'
               e.currentTarget.style.backgroundColor = 'transparent'
             }}
+            // Touch: flash the highlight while pressed, then clear it shortly after release
+            onPointerDown={(e) => {
+              if (e.pointerType === 'mouse') return
+              e.currentTarget.style.color = 'black'
+              e.currentTarget.style.backgroundColor = '#ffff00'
+            }}
+            onPointerUp={(e) => {
+              if (e.pointerType === 'mouse') return
+              const el = e.currentTarget
+              setTimeout(() => {
+                el.style.color = '#0000ff'
+                el.style.backgroundColor = 'transparent'
+              }, 150)
+            }}
+            onPointerCancel={(e) => {
+              e.currentTarget.style.color = '#0000ff'
+              e.currentTarget.style.backgroundColor = 'transparent'
+            }}
             title="Shuffle all songs"
           >
             🎲
