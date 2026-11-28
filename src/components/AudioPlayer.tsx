@@ -1,7 +1,6 @@
-import { useRef, useState } from "react"
+import { useRef } from "react"
 import { useQueueAudioContext } from "@/contexts/QueueAudioContext"
 import { persistentAudioPlayer } from "@/lib/PersistentAudioPlayer"
-import DitheredBackground from "./DitheredBackground"
 import LikeButton from "./LikeButton"
 
 interface AudioPlayerProps {
@@ -27,21 +26,18 @@ export default function AudioPlayer({
   artist, 
   trackId,
   listenCount,
-  onTrackEnd,
   onNextTrack,
   onPrevTrack,
   hasNextTrack = false,
   hasPrevTrack = false,
   currentTrackIndex,
   totalTracks,
-  autoPlay = false,
   releaseId = "unknown"
 }: AudioPlayerProps) {
   const progressRef = useRef<HTMLDivElement>(null)
   // Create consistent player ID based on trackId or src to maintain identity across pages
   const playerIdRef = useRef<string>(`player-${trackId || src.split('/').pop()?.split('.')[0] || 'unknown'}`)
   
-  const [hasUserInteracted, setHasUserInteracted] = useState(false)
 
   const queueAudio = useQueueAudioContext()
 
@@ -59,7 +55,6 @@ export default function AudioPlayer({
     console.log('🔄 togglePlayPause called - isActive:', isActive, 'isGloballyPlaying:', queueAudio.isGloballyPlaying)
 
     // Mark that user has interacted with the player
-    setHasUserInteracted(true)
 
     if (isCurrentlyPlaying) {
       console.log('🔄 Pausing audio')
@@ -138,7 +133,6 @@ export default function AudioPlayer({
       queueAudio.nextTrack()
     } else if (onNextTrack && hasNextTrack) {
       // Fallback to local callback for inactive players
-      setHasUserInteracted(true)
       onNextTrack()
     }
   }
@@ -151,15 +145,8 @@ export default function AudioPlayer({
       queueAudio.prevTrack()
     } else if (onPrevTrack && hasPrevTrack) {
       // Fallback to local callback for inactive players
-      setHasUserInteracted(true)
       onPrevTrack()
     }
-  }
-
-  const restartTrack = () => {
-    console.log('🔄 Restarting track via persistent player')
-    persistentAudioPlayer.setCurrentTime(0)
-    setHasUserInteracted(true)
   }
 
   const seekToTime = (time: number) => {
@@ -167,7 +154,6 @@ export default function AudioPlayer({
     
     // Use persistent player for seeking
     persistentAudioPlayer.setCurrentTime(time)
-    setHasUserInteracted(true)
   }
 
   const formatTime = (time: number) => {

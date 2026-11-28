@@ -15,11 +15,14 @@ export async function sendEmail({ to, subject, html }: EmailOptions) {
     console.warn('Resend not configured')
     console.warn('RESEND_API_KEY present:', !!process.env.RESEND_API_KEY)
     console.warn('FROM_EMAIL present:', !!process.env.FROM_EMAIL)
-    console.warn('FROM_EMAIL value:', process.env.FROM_EMAIL)
-    console.log('📧 Email that would be sent:')
-    console.log(`To: ${to}`)
-    console.log(`Subject: ${subject}`)
-    console.log(`HTML: ${html}`)
+    // Never log the email body outside local dev: it can contain a live
+    // password-reset link.
+    if (process.env.NODE_ENV === 'development') {
+      console.log('📧 Email that would be sent:')
+      console.log(`To: ${to}`)
+      console.log(`Subject: ${subject}`)
+      console.log(`HTML: ${html}`)
+    }
     return false
   }
 

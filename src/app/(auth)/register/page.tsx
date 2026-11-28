@@ -113,8 +113,12 @@ export default function RegisterPage() {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               required
+              minLength={2}
+              maxLength={30}
+              pattern="[A-Za-z0-9_\-]+"
+              title="Letters, numbers, _ or -"
             />
-            <small>This will be your unique identifier on the platform</small>
+            <small>Your unique identifier on the platform. Letters, numbers, _ or - only.</small>
           </div>
 
           <div className="mb-10">

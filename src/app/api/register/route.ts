@@ -2,15 +2,26 @@ import { NextRequest, NextResponse } from "next/server"
 import bcrypt from "bcryptjs"
 import { db } from "@/lib/db"
 
+const USERNAME_PATTERN = /^[A-Za-z0-9_-]{2,30}$/
+
 export async function POST(request: NextRequest) {
   try {
-    const { email: rawEmail, username, password, displayName, bio, url } = await request.json()
+    const { email: rawEmail, username: rawUsername, password, displayName, bio, url } = await request.json()
     const email = typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : rawEmail
+    const username = typeof rawUsername === "string" ? rawUsername.trim() : rawUsername
 
     // Validate input
     if (!email || !username || !password) {
       return NextResponse.json(
         { error: "Missing required fields" },
+        { status: 400 }
+      )
+    }
+
+    // Usernames appear in URLs (/user/[username]), so keep them URL-safe
+    if (typeof username !== "string" || !USERNAME_PATTERN.test(username)) {
+      return NextResponse.json(
+        { error: "Username must be 2-30 characters: letters, numbers, _ or -" },
         { status: 400 }
       )
     }
@@ -27,7 +38,7 @@ export async function POST(request: NextRequest) {
       where: {
         OR: [
           { email: { equals: email, mode: "insensitive" } },
-          { username: username }
+          { username: { equals: username, mode: "insensitive" } }
         ]
       }
     })

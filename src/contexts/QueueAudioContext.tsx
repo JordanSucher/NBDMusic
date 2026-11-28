@@ -2,7 +2,6 @@
 'use client';
 
 import { createContext, useContext, useState, ReactNode, useCallback, useRef, useEffect } from 'react';
-import { usePathname } from 'next/navigation';
 import { persistentAudioPlayer } from '@/lib/PersistentAudioPlayer';
 import { PlaybackQueue, QueueTrack, QueueManager } from '@/types/queue';
 import { queueGenerator } from '@/lib/QueueGenerator';
@@ -37,7 +36,6 @@ export function QueueAudioProvider({ children }: { children: ReactNode }) {
   // Use ref to avoid stale closure issues with event handlers
   const currentQueueRef = useRef<PlaybackQueue | null>(null);
   
-  const pathname = usePathname();
   
   // Store callbacks for player controls
   const controlCallbacks = useRef<{
@@ -523,9 +521,6 @@ export function QueueAudioProvider({ children }: { children: ReactNode }) {
     currentQueueRef.current = newQueue; // Keep ref in sync
   }, [currentQueue]);
 
-  // Derived values for compatibility
-  const hasNextTrack = currentQueue ? (currentQueue.currentIndex < currentQueue.tracks.length - 1 || currentQueue.repeatMode === 'queue') : false;
-  const hasPrevTrack = currentQueue ? (currentQueue.currentIndex > 0 || currentQueue.repeatMode === 'queue') : false;
 
   // Set up media session action handlers
   useEffect(() => {

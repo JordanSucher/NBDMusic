@@ -47,7 +47,9 @@ export async function GET(request: NextRequest) {
                     }
                   }
                 },
-                listens: true
+                _count: {
+                  select: { listens: true }
+                }
               }
             }
           },
@@ -91,7 +93,7 @@ export async function GET(request: NextRequest) {
         releaseDate: playlistTrack.track.release.releaseDate
       },
       artist: playlistTrack.track.release.user.username,
-      listenCount: playlistTrack.track.listens.length
+      listenCount: playlistTrack.track._count.listens
     }))
 
     return NextResponse.json({
