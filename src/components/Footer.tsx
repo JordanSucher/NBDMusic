@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import Link from "next/link"
 
 const nbdPhrases = [
  "no big deal",
@@ -142,6 +143,11 @@ export default function Footer() {
           color: '#666'
         }}>
           <p>{currentPhrase}.</p>
+          <p style={{ fontSize: '12px' }}>
+            <Link href="/terms" style={{ color: '#666' }}>Terms</Link>
+            {' · '}
+            <Link href="/privacy" style={{ color: '#666' }}>Privacy</Link>
+          </p>
         </div>
       </div>
     </footer>

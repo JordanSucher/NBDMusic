@@ -55,6 +55,43 @@ model User {
   // Follow relationships
   following Follow[] @relation("Follower")
   followers Follow[] @relation("Following")
+
+  // Moderation
+  reports   Report[] @relation("Reporter")
+  blocking  Block[]  @relation("Blocker")
+  blockedBy Block[]  @relation("Blocked")
+}
+
+// A user's report of a release or another user, reviewed at /admin/reports
+model Report {
+  id         String    @id @default(cuid())
+  targetType String    // "release" | "user"
+  targetId   String    // Release.id or User.id (not a FK: the report outlives deleted content)
+  reason     String    // short category, e.g. "spam", "harassment"
+  details    String?
+  status     String    @default("open") // "open" | "dismissed" | "removed"
+  createdAt  DateTime  @default(now())
+  resolvedAt DateTime?
+
+  reporterId String?
+  reporter   User?     @relation("Reporter", fields: [reporterId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+}
+
+// blocker no longer sees blocked's content
+model Block {
+  id        String   @id @default(cuid())
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+
+  blocker   User @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked   User @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@index([blockerId])
 }
 
 model Follow {

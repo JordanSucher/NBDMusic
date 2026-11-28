@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { useSession } from "next-auth/react"
 import Link from "next/link"
 import ReleaseCard from "@/components/ReleaseCard"
+import DeleteAccountSection from "@/components/DeleteAccountSection"
 
 interface Release {
   id: string
@@ -550,6 +551,7 @@ export default function ProfilePage() {
         )}
       </div>
 
+      <DeleteAccountSection />
     </div>
   )
 }

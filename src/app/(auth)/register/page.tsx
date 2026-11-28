@@ -216,6 +216,10 @@ export default function RegisterPage() {
               {loading ? "Creating account..." : "Create Account"}
             </button>
           </div>
+          <p style={{ fontSize: '12px', color: '#666', marginTop: '12px' }}>
+            By creating an account you agree to the <Link href="/terms">Terms of Use</Link>,
+            including zero tolerance for objectionable content, and the <Link href="/privacy">Privacy Policy</Link>.
+          </p>
         </form>
       )}
 

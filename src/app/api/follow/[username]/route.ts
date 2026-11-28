@@ -54,6 +54,20 @@ export async function POST(
       )
     }
 
+    // No following across a block, in either direction
+    const block = await db.block.findFirst({
+      where: { OR: [
+        { blockerId: user.id, blockedId: userToFollow.id },
+        { blockerId: userToFollow.id, blockedId: user.id },
+      ] }
+    })
+    if (block) {
+      return NextResponse.json(
+        { error: "You can't follow this user" },
+        { status: 403 }
+      )
+    }
+
     // Check if already following
     const existingFollow = await db.follow.findUnique({
       where: {

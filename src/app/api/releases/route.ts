@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth/next"
 import { db } from "@/lib/db"
 import { authOptions } from "@/lib/auth"
+import { getCurrentUser, getBlockedUserIds } from "@/lib/session"
 
 // Use Prisma's generated types or a flexible interface
 interface WhereCondition {
@@ -31,6 +32,12 @@ export async function GET(request: NextRequest) {
           ]
         }
       ]
+    }
+
+    // Hide releases from users the viewer has blocked
+    const blockedIds = await getBlockedUserIds((await getCurrentUser())?.id)
+    if (blockedIds.length > 0) {
+      whereCondition.AND.push({ userId: { notIn: blockedIds } })
     }
 
     // If following filter is requested, get user's following list

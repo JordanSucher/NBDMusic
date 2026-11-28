@@ -6,6 +6,7 @@ import { useSession } from "next-auth/react"
 import Link from "next/link"
 import ReleaseCard from "@/components/ReleaseCard"
 import FollowButton from "@/components/FollowButton"
+import ReportButton from "@/components/ReportButton"
 
 interface Track {
   id: string
@@ -42,6 +43,8 @@ interface Release {
 }
 
 interface UserProfile {
+  id: string
+  isBlocked?: boolean
   username: string
   name: string | null
   bio: string | null
@@ -245,6 +248,22 @@ export default function PublicUserProfilePage() {
   // Check if current user is viewing their own profile
   const isOwnProfile = currentUser && userProfile && currentUser.username === userProfile.username
 
+  const [blockBusy, setBlockBusy] = useState(false)
+  const toggleBlock = async () => {
+    if (!userProfile) return
+    const blocking = !userProfile.isBlocked
+    if (blocking && !confirm(`Block ${userProfile.username}? You won't see their releases, and neither of you will follow the other.`)) return
+    setBlockBusy(true)
+    try {
+      const res = await fetch(`/api/blocks?username=${encodeURIComponent(userProfile.username)}`, {
+        method: blocking ? 'POST' : 'DELETE'
+      })
+      if (res.ok) window.location.reload()
+    } finally {
+      setBlockBusy(false)
+    }
+  }
+
   if (loading) {
     return (
       <div className="container">
@@ -284,10 +303,29 @@ export default function PublicUserProfilePage() {
       }}>
         <h1>{userProfile.name || userProfile.username}&apos;s Profile</h1>
         {!isOwnProfile && (
-          <FollowButton 
-            username={userProfile.username} 
-            onFollowChange={handleFollowChange}
-          />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            {!userProfile.isBlocked && (
+              <FollowButton 
+                username={userProfile.username} 
+                onFollowChange={handleFollowChange}
+              />
+            )}
+            {currentUser && (
+              <button
+                type="button"
+                onClick={toggleBlock}
+                disabled={blockBusy}
+                style={{
+                  background: 'none', border: 'none', padding: 0, cursor: 'pointer',
+                  color: '#999', fontSize: '12px', textDecoration: 'underline',
+                  fontFamily: 'Courier New, monospace'
+                }}
+              >
+                {userProfile.isBlocked ? 'Unblock' : 'Block'}
+              </button>
+            )}
+            <ReportButton targetType="user" targetId={userProfile.id} label={userProfile.username} />
+          </div>
         )}
       </div>
 
@@ -514,7 +552,11 @@ export default function PublicUserProfilePage() {
       <div>
         <h2>Releases ({releases.length})</h2>
         
-        {releases.length === 0 ? (
+        {userProfile.isBlocked ? (
+          <div>
+            <p>You&apos;ve blocked {userProfile.username}. Their releases are hidden from you.</p>
+          </div>
+        ) : releases.length === 0 ? (
           <div>
             <p>{userProfile.username} hasn&apos;t shared any releases yet.</p>
           </div>

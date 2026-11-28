@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
+import { getCurrentUser } from "@/lib/session"
 
 export async function GET(
   request: NextRequest,
@@ -29,8 +30,14 @@ export async function GET(
       )
     }
 
+    // If the viewer has blocked this user, hide their releases
+    const viewer = await getCurrentUser()
+    const isBlocked = !!viewer && !!(await db.block.findUnique({
+      where: { blockerId_blockedId: { blockerId: viewer.id, blockedId: user.id } }
+    }))
+
     // Get user's releases with tracks and tags
-    const releases = await db.release.findMany({
+    const releases = isBlocked ? [] : await db.release.findMany({
       where: { userId: user.id },
       include: {
         user: {
@@ -102,6 +109,7 @@ export async function GET(
     })
 
     const profile = {
+      id: user.id,
       username: user.username,
       name: user.name,
       bio: user.bio,
@@ -117,7 +125,7 @@ export async function GET(
     }
 
     return NextResponse.json({
-      profile,
+      profile: { ...profile, isBlocked },
       releases
     })
   } catch (error) {

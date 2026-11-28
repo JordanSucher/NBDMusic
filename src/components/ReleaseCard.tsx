@@ -3,6 +3,7 @@ import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import AudioPlayer from "./AudioPlayer"
+import ReportButton from "./ReportButton"
 import FollowButton from "./FollowButton"
 import TrackActionMenu from "./TrackActionMenu"
 import { useQueueAudioContext } from "@/contexts/QueueAudioContext"
@@ -790,6 +791,17 @@ export default function ReleaseCard({ release, onDelete, isDeleting }: ReleaseCa
             })}
           </div>
         </div>
+
+      {/* Report (anyone but the owner) */}
+      {!isOwner && (
+        <div style={{ textAlign: 'right', marginTop: '8px' }}>
+          <ReportButton
+            targetType="release"
+            targetId={release.id}
+            label={`${release.title} by ${release.user.username}`}
+          />
+        </div>
+      )}
 
       {/* Owner Actions */}
       {isOwner && (

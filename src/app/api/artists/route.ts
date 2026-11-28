@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
+import { getCurrentUser, getBlockedUserIds } from "@/lib/session"
 
 // Define the where condition type
 interface WhereCondition {
@@ -14,6 +15,7 @@ interface WhereCondition {
     contains: string
     mode: 'insensitive'
   }
+  id?: { notIn: string[] }
 }
 
 export async function GET(request: NextRequest) {
@@ -38,6 +40,12 @@ export async function GET(request: NextRequest) {
           ]
         }
       }
+    }
+
+    // Hide users the viewer has blocked
+    const blockedIds = await getBlockedUserIds((await getCurrentUser())?.id)
+    if (blockedIds.length > 0) {
+      whereCondition.id = { notIn: blockedIds }
     }
 
     // Add search filtering if provided
