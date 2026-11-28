@@ -176,13 +176,18 @@ export default function Header() {
               cursor: 'pointer',
               display: 'inline',
               padding: 0,
-              transform: 'translateY(3px)'
+              transform: 'translateY(3px)',
+              WebkitTapHighlightColor: 'transparent'
             }}
-            onMouseEnter={(e) => {
+            // Hover highlight for real mice only: on touch screens a tap fires a
+            // fake "enter" with no matching "leave", so the highlight would stick.
+            onPointerEnter={(e) => {
+              if (e.pointerType !== 'mouse') return
               e.currentTarget.style.color = 'black'
               e.currentTarget.style.backgroundColor = '#ffff00'
             }}
-            onMouseLeave={(e) => {
+            onPointerLeave={(e) => {
+              if (e.pointerType !== 'mouse') return
               e.currentTarget.style.color = '#0000ff'
               e.currentTarget.style.backgroundColor = 'transparent'
             }}
