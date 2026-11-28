@@ -171,6 +171,8 @@ export function QueueAudioProvider({ children }: { children: ReactNode }) {
   const queueId = currentQueue?.id;
   const queueIndex = currentQueue?.currentIndex;
   const currentTrackId = currentTrack?.id;
+  const currentTrackHasDuration = !!currentTrack?.duration;
+  const durationBackfilled = useRef(new Set<string>());
 
   useEffect(() => {
     if (!currentTrackId) return;
@@ -188,13 +190,26 @@ export function QueueAudioProvider({ children }: { children: ReactNode }) {
     if (!isGloballyPlaying || delta <= 0 || delta > 2) return;
     state.played += delta;
 
+    // Backfill a missing duration in the database. Only done after real
+    // playback of this track has been seen, so `duration` is definitely
+    // this track's and not a stale value from the previous one.
+    if (!currentTrackHasDuration && duration > 0 && isFinite(duration) &&
+        !durationBackfilled.current.has(currentTrackId)) {
+      durationBackfilled.current.add(currentTrackId);
+      fetch('/api/admin/update-track-duration', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trackId: currentTrackId, duration: Math.floor(duration) })
+      }).catch((error) => console.error('Error updating track duration:', error));
+    }
+
     if (state.recorded || !(duration > 0) || !isFinite(duration)) return;
     if (state.played >= Math.min(30, duration * 0.25)) {
       state.recorded = true;
       fetch(`/api/tracks/${currentTrackId}/listen`, { method: 'POST', keepalive: true })
         .catch((error) => console.error('Failed to track listen:', error));
     }
-  }, [currentTime, duration, isGloballyPlaying, currentTrackId, queueId, queueIndex]);
+  }, [currentTime, duration, isGloballyPlaying, currentTrackId, currentTrackHasDuration, queueId, queueIndex]);
 
   // Initialize persistent audio player
   useEffect(() => {
