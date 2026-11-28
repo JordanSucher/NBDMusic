@@ -162,6 +162,40 @@ export function QueueAudioProvider({ children }: { children: ReactNode }) {
     }
   }, [isGloballyPlaying, currentTrack, duration, updatePositionState]);
 
+  // Listen tracking. Lives here (not in a page component) so plays are counted
+  // wherever playback happens: releases, playlists, liked songs, shared
+  // playlists, or a queue that keeps going after navigating away.
+  // A play counts after 30s of actual listening (or 25% of a shorter track);
+  // seeking forward doesn't count toward that.
+  const listenRef = useRef({ key: '', played: 0, lastTime: 0, recorded: false });
+  const queueId = currentQueue?.id;
+  const queueIndex = currentQueue?.currentIndex;
+  const currentTrackId = currentTrack?.id;
+
+  useEffect(() => {
+    if (!currentTrackId) return;
+    const state = listenRef.current;
+    const key = `${queueId}:${queueIndex}:${currentTrackId}`;
+
+    if (state.key !== key) {
+      listenRef.current = { key, played: 0, lastTime: currentTime, recorded: false };
+      return;
+    }
+
+    const delta = currentTime - state.lastTime;
+    state.lastTime = currentTime;
+    // Ignore pauses, seeks and the jump when a new track loads
+    if (!isGloballyPlaying || delta <= 0 || delta > 2) return;
+    state.played += delta;
+
+    if (state.recorded || !(duration > 0) || !isFinite(duration)) return;
+    if (state.played >= Math.min(30, duration * 0.25)) {
+      state.recorded = true;
+      fetch(`/api/tracks/${currentTrackId}/listen`, { method: 'POST', keepalive: true })
+        .catch((error) => console.error('Failed to track listen:', error));
+    }
+  }, [currentTime, duration, isGloballyPlaying, currentTrackId, queueId, queueIndex]);
+
   // Initialize persistent audio player
   useEffect(() => {
     persistentAudioPlayer.initialize()

@@ -8,7 +8,7 @@ interface AudioPlayerProps {
   src: string
   title: string
   artist: string
-  trackId?: string // Add trackId for listen tracking
+  trackId?: string
   listenCount?: number // Add listen count to display
   onTrackEnd?: () => void
   onNextTrack?: () => void
@@ -42,64 +42,13 @@ export default function AudioPlayer({
   const playerIdRef = useRef<string>(`player-${trackId || src.split('/').pop()?.split('.')[0] || 'unknown'}`)
   
   const [hasUserInteracted, setHasUserInteracted] = useState(false)
-  const [listenTracked, setListenTracked] = useState(false) // Track if we've recorded a listen for this track
 
   const queueAudio = useQueueAudioContext()
 
   // Check if this player's track is currently playing in the queue
   const isActive = queueAudio.currentTrack?.fileUrl === src
 
-  // Function to track a listen
-  const trackListen = async () => {
-    if (!trackId || listenTracked) return
-    
-    try {
-      const response = await fetch(`/api/tracks/${trackId}/listen`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      })
-      
-      if (response.ok) {
-        setListenTracked(true)
-        console.log('Listen tracked for track:', trackId)
-      }
-    } catch (error) {
-      console.error('Failed to track listen:', error)
-    }
-  }
-
-  // Check if we should track a listen based on current time and duration
-  const shouldTrackListen = (currentTime: number, duration: number): boolean => {
-    if (listenTracked || !trackId || duration === 0) return false
-    
-    // Track after 30 seconds OR 25% of track duration, whichever is shorter
-    const thirtySeconds = 30
-    const twentyFivePercent = duration * 0.25
-    const threshold = Math.min(thirtySeconds, twentyFivePercent)
-    
-    return currentTime >= threshold
-  }
-
-  // Track listen when playing via queue
-  useEffect(() => {
-    if (!isActive || !queueAudio.isGloballyPlaying) return
-    
-    const currentTime = queueAudio.currentTime
-    const duration = queueAudio.duration
-    
-    // Check if we should track a listen
-    if (shouldTrackListen(currentTime, duration)) {
-      setListenTracked(true) // Set this immediately to prevent duplicates
-      trackListen()
-    }
-  }, [queueAudio.currentTime, queueAudio.duration, queueAudio.isGloballyPlaying, isActive, listenTracked])
-
-  // Reset listen tracking when track changes
-  useEffect(() => {
-    setListenTracked(false)
-  }, [src])
+  // Listen tracking is handled globally in QueueAudioContext
 
   // Auto-update duration in database when it becomes available
   useEffect(() => {
