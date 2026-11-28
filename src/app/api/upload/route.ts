@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth/next"
 import { db } from "@/lib/db"
 import { authOptions } from "@/lib/auth"
+import { isBlobStorageUrl } from "@/lib/blob"
+import { parseTagNames } from "@/lib/tags"
 import { sendNotification, createReleaseNotificationMessage } from "@/lib/notifications"
 
 interface UploadedTrack {
@@ -77,6 +79,15 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // Only accept file URLs from our blob storage
+    if ((artworkUrl && !isBlobStorageUrl(artworkUrl)) ||
+        tracks.some((track: UploadedTrack) => !isBlobStorageUrl(track.fileUrl))) {
+      return NextResponse.json(
+        { error: "Invalid file URL" },
+        { status: 400 }
+      )
+    }
+
     const parsedReleaseDate = releaseDate ? new Date(releaseDate) : null
 
     // Create release in database
@@ -105,9 +116,7 @@ export async function POST(request: NextRequest) {
 
     // Handle tags if provided
     if (tags?.trim()) {
-      const tagNames = tags.split(',').map((tag: string) => tag.trim()).filter((tag: string) => tag.length > 0)
-      
-      for (const tagName of tagNames) {
+      for (const tagName of parseTagNames(tags)) {
         // Find or create the tag
         const tag = await db.tag.upsert({
           where: { name: tagName },

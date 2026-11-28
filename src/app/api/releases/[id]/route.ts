@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth/next"
-import { del } from "@vercel/blob"
+import { deleteBlobsIfUnused, isBlobStorageUrl } from "@/lib/blob"
+import { parseTagNames } from "@/lib/tags"
 import { db } from "@/lib/db"
 import { authOptions } from "@/lib/auth"
 
@@ -163,26 +164,26 @@ export async function PUT(
       )
     }
 
-    // Handle artwork updates
-    let finalArtworkUrl = artworkUrl
-    
-    // Remove current artwork if requested
-    if (removeCurrentArtwork && existingRelease.artworkUrl) {
-      try {
-        await del(existingRelease.artworkUrl)
-        finalArtworkUrl = null
-      } catch (error) {
-        console.error("Failed to delete current artwork:", error)
-      }
+    // Only accept file URLs from our blob storage (unchanged artwork is fine)
+    const artworkChanged = !!artworkUrl && artworkUrl !== existingRelease.artworkUrl
+    if ((artworkChanged && !isBlobStorageUrl(artworkUrl)) ||
+        (newTracks ?? []).some(t => !isBlobStorageUrl(t.fileUrl))) {
+      return NextResponse.json(
+        { error: "Invalid file URL" },
+        { status: 400 }
+      )
     }
 
-    // If new artwork URL is provided and different from current, delete old one
-    if (artworkUrl && artworkUrl !== existingRelease.artworkUrl && existingRelease.artworkUrl && !removeCurrentArtwork) {
-      try {
-        await del(existingRelease.artworkUrl)
-      } catch (error) {
-        console.error("Failed to delete old artwork:", error)
-      }
+    // Work out the final artwork; old files are cleaned up at the end,
+    // once nothing in the database points at them any more
+    const blobsToMaybeDelete: Array<string | null> = []
+    let finalArtworkUrl = artworkUrl
+
+    if (removeCurrentArtwork && existingRelease.artworkUrl) {
+      finalArtworkUrl = null
+      blobsToMaybeDelete.push(existingRelease.artworkUrl)
+    } else if (artworkChanged && existingRelease.artworkUrl) {
+      blobsToMaybeDelete.push(existingRelease.artworkUrl)
     }
 
     // Handle existing tracks
@@ -211,15 +212,10 @@ export async function PUT(
     for (const trackId of tracksToDelete) {
       const track = existingRelease.tracks.find(t => t.id === trackId)
       if (track) {
-        try {
-          await del(track.fileUrl)
-        } catch (error) {
-          console.error(`Failed to delete track file ${track.fileName}:`, error)
-        }
-        
         await db.track.delete({
           where: { id: trackId }
         })
+        blobsToMaybeDelete.push(track.fileUrl)
       }
     }
 
@@ -274,9 +270,7 @@ export async function PUT(
 
     // Add new tags
     if (tags && tags.trim()) {
-      const tagNames = tags.split(',').map(tag => tag.trim()).filter(tag => tag.length > 0)
-      
-      for (const tagName of tagNames) {
+      for (const tagName of parseTagNames(tags)) {
         const tag = await db.tag.upsert({
           where: { name: tagName },
           create: { name: tagName },
@@ -291,6 +285,9 @@ export async function PUT(
         })
       }
     }
+
+    // Database no longer references the old files; remove any nobody else uses
+    await deleteBlobsIfUnused(blobsToMaybeDelete)
 
     // Get final track count
     const finalTrackCount = await db.track.count({
@@ -374,30 +371,6 @@ export async function DELETE(
       )
     }
 
-    // Delete all track files and artwork from Vercel Blob storage
-    const fileDeletionPromises = []
-    
-    // Delete all track files
-    release.tracks.forEach(track => {
-      fileDeletionPromises.push(
-        del(track.fileUrl).catch(blobError => {
-          console.error(`Failed to delete track file ${track.fileName}:`, blobError)
-        })
-      )
-    })
-    
-    // Delete artwork if it exists
-    if (release.artworkUrl) {
-      fileDeletionPromises.push(
-        del(release.artworkUrl).catch(blobError => {
-          console.error("Failed to delete artwork:", blobError)
-        })
-      )
-    }
-
-    // Wait for all file deletions to complete (or fail)
-    await Promise.allSettled(fileDeletionPromises)
-
     // Delete release tags (cascade should handle this, but being explicit)
     await db.releaseTag.deleteMany({
       where: { releaseId: release.id }
@@ -412,6 +385,12 @@ export async function DELETE(
     await db.release.delete({
       where: { id: releaseId }
     })
+
+    // Now remove the files, skipping any another track/release still uses
+    await deleteBlobsIfUnused([
+      ...release.tracks.map(track => track.fileUrl),
+      release.artworkUrl
+    ])
 
     return NextResponse.json({
       message: "Release deleted successfully",
