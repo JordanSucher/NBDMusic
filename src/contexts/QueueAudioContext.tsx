@@ -5,6 +5,7 @@ import { createContext, useContext, useState, ReactNode, useCallback, useRef, us
 import { persistentAudioPlayer } from '@/lib/PersistentAudioPlayer';
 import { PlaybackQueue, QueueTrack, QueueManager } from '@/types/queue';
 import { queueGenerator } from '@/lib/QueueGenerator';
+import { mediaSession } from '@/lib/mediaSession';
 
 interface QueueAudioContextType extends QueueManager {
   // Current playback state
@@ -49,14 +50,14 @@ export function QueueAudioProvider({ children }: { children: ReactNode }) {
 
   // Update media session metadata
   const updateMediaSession = useCallback((track: QueueTrack | null) => {
-    if ('mediaSession' in navigator && track) {
+    if (mediaSession.available() && track) {
       const artwork = track.artworkUrl ? [
         { src: track.artworkUrl, sizes: '512x512', type: 'image/jpeg' },
         { src: track.artworkUrl, sizes: '256x256', type: 'image/jpeg' },
         { src: track.artworkUrl, sizes: '128x128', type: 'image/jpeg' }
       ] : [];
 
-      navigator.mediaSession.metadata = new MediaMetadata({
+      mediaSession.setMetadata({
         title: track.title,
         artist: track.artist,
         album: track.releaseTitle || 'Unknown Album',
@@ -67,7 +68,7 @@ export function QueueAudioProvider({ children }: { children: ReactNode }) {
 
   // Update MediaSession position state with proper validation
   const updatePositionState = useCallback(() => {
-    if (!('mediaSession' in navigator) || !currentTrack) {
+    if (!mediaSession.available() || !currentTrack) {
       return;
     }
 
@@ -98,10 +99,10 @@ export function QueueAudioProvider({ children }: { children: ReactNode }) {
       });
       
       // Set playback state
-      navigator.mediaSession.playbackState = isGloballyPlaying ? 'playing' : 'paused';
+      mediaSession.setPlaybackState(isGloballyPlaying ? 'playing' : 'paused');
       
       // Set position state with validated values
-      navigator.mediaSession.setPositionState({
+      mediaSession.setPositionState({
         duration: duration,
         playbackRate: 1.0,
         position: safePosition
@@ -115,13 +116,9 @@ export function QueueAudioProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     updateMediaSession(currentTrack);
     
-    if ('mediaSession' in navigator && currentTrack) {
+    if (mediaSession.available() && currentTrack) {
       // Clear position state when track changes (reset progress bar)
-      try {
-        navigator.mediaSession.setPositionState();
-      } catch (e) {
-        console.log('Failed to clear MediaSession position state:', e);
-      }
+      mediaSession.setPositionState();
       
       // Only set position state if we have valid metadata
       // The throttled update effect will handle setting it once values are valid
@@ -524,24 +521,24 @@ export function QueueAudioProvider({ children }: { children: ReactNode }) {
 
   // Set up media session action handlers
   useEffect(() => {
-    if ('mediaSession' in navigator) {
-      navigator.mediaSession.setActionHandler('play', () => {
+    if (mediaSession.available()) {
+      mediaSession.setActionHandler('play', () => {
         persistentAudioPlayer.play();
       });
       
-      navigator.mediaSession.setActionHandler('pause', () => {
+      mediaSession.setActionHandler('pause', () => {
         persistentAudioPlayer.pause();
       });
       
-      navigator.mediaSession.setActionHandler('previoustrack', () => {
+      mediaSession.setActionHandler('previoustrack', () => {
         prevTrack();
       });
       
-      navigator.mediaSession.setActionHandler('nexttrack', () => {
+      mediaSession.setActionHandler('nexttrack', () => {
         nextTrack();
       });
       
-      navigator.mediaSession.setActionHandler('seekto', (details) => {
+      mediaSession.setActionHandler('seekto', (details) => {
         if (details.seekTime !== null && details.seekTime !== undefined) {
           persistentAudioPlayer.setCurrentTime(details.seekTime);
         }

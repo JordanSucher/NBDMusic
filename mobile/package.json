@@ -1,0 +1,24 @@
+{
+  "name": "nbd-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Native iOS/Android shell for nbdmusic.com (Capacitor)",
+  "scripts": {
+    "sync": "cap sync",
+    "assets": "capacitor-assets generate --iconBackgroundColor '#ffffff' --splashBackgroundColor '#f5f5f5'",
+    "android:build": "cd android && ./gradlew assembleDebug",
+    "open:ios": "cap open ios",
+    "open:android": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/ios": "8.6.3",
+    "@capgo/capacitor-media-session": "8.1.11"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "8.6.3",
+    "typescript": "^5"
+  }
+}

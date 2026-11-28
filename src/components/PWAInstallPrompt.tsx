@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from 'react'
+import { isNativeApp } from '@/lib/mediaSession'
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>
@@ -60,7 +61,8 @@ export default function PWAInstallPrompt() {
     setDeferredPrompt(null)
   }
 
-  if (!showInstallButton) return null
+  // Already inside the native app: nothing to install
+  if (!showInstallButton || isNativeApp()) return null
 
   return (
     <div 
