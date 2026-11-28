@@ -45,6 +45,10 @@ model User {
   bio           String?   // User biography
   url           String?   // User website/social media URL
   createdAt     DateTime  @default(now())
+
+  // Weekly "your week on nbd" email for artists
+  weeklyDigest     Boolean   @default(true)
+  lastDigestSentAt DateTime?
   
   accounts Account[]
   sessions Session[]

@@ -23,7 +23,8 @@ export async function GET() {
         bio: true,
         url: true,
         email: true,
-        createdAt: true
+        createdAt: true,
+        weeklyDigest: true
       }
     })
 
@@ -55,7 +56,7 @@ export async function PUT(request: NextRequest) {
     }
 
     const body = await request.json()
-    const { name, bio, url } = body
+    const { name, bio, url, weeklyDigest } = body
 
     // Validate input
     if (bio && typeof bio !== 'string') {
@@ -119,14 +120,16 @@ export async function PUT(request: NextRequest) {
       data: {
         name: name !== undefined ? name : undefined,
         bio: bio !== undefined ? bio : undefined,
-        url: url !== undefined ? url : undefined
+        url: url !== undefined ? url : undefined,
+        weeklyDigest: typeof weeklyDigest === 'boolean' ? weeklyDigest : undefined
       },
       select: {
         id: true,
         username: true,
         name: true,
         bio: true,
-        url: true
+        url: true,
+        weeklyDigest: true
       }
     })
 

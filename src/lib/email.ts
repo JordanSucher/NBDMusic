@@ -4,12 +4,14 @@ interface EmailOptions {
   to: string
   subject: string
   html: string
+  text?: string
+  headers?: Record<string, string>
 }
 
 // Initialize Resend client
 const resend = new Resend(process.env.RESEND_API_KEY)
 
-export async function sendEmail({ to, subject, html }: EmailOptions) {
+export async function sendEmail({ to, subject, html, text, headers }: EmailOptions) {
   // Check if Resend is configured
   if (!process.env.RESEND_API_KEY || !process.env.FROM_EMAIL) {
     console.warn('Resend not configured')
@@ -34,6 +36,8 @@ export async function sendEmail({ to, subject, html }: EmailOptions) {
       to: [to],
       subject: subject,
       html: html,
+      ...(text ? { text } : {}),
+      ...(headers ? { headers } : {}),
     })
 
     if (result.error) {

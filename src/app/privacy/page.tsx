@@ -46,6 +46,10 @@ export default function PrivacyPage() {
       <ul>
         <li>You can edit your profile and delete any of your releases at any time.</li>
         <li>
+          If you&apos;ve released music, we send a weekly email about plays, likes and new followers in weeks
+          where something happened. Turn it off with the link in any of those emails or on your profile page.
+        </li>
+        <li>
           You can <strong>delete your account</strong> from your <Link href="/profile">profile page</Link>.
           This permanently deletes your account, releases, tracks, playlists, likes, follows and listening history.
         </li>
