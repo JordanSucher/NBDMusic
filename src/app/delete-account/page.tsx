@@ -45,7 +45,7 @@ export default function DeleteAccountPage() {
         </li>
       </ul>
 
-      <h2>Deleting some data without deleting your account</h2>
+      <h2 id="some-data">Deleting some data without deleting your account</h2>
       <p>
         You can delete individual releases (from each release&apos;s Edit page), remove songs from Liked Songs and
         playlists, delete playlists, unfollow people, and clear your profile details at any time.
