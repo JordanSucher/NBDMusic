@@ -51,7 +51,7 @@ export default function PrivacyPage() {
         </li>
         <li>
           You can <strong>delete your account</strong> from your <Link href="/profile">profile page</Link>.
-          This permanently deletes your account, releases, tracks, playlists, likes, follows and listening history.
+          This permanently deletes your account, releases, tracks, playlists, likes, follows and listening history. See <Link href="/delete-account">how to delete your account</Link>.
         </li>
         <li>For any other request about your data, email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</li>
       </ul>

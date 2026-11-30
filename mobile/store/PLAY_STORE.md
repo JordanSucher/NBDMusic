@@ -81,7 +81,7 @@ Expect a **Teen / 12+** style rating. (Answering "yes" to nudity or graphic viol
 Terms of Use say 13+. Choose **13–15, 16–17, 18+**, or only **18+** to keep review simpler (under-18 audiences get extra scrutiny for apps with user content). Do **not** select under 13. Answer "No" to "appeal to children".
 
 ### Data safety
-Data is **encrypted in transit** (HTTPS): Yes. Users can **request deletion**: Yes (in app: Profile → Delete account; web: same page, linked from the privacy policy). Account creation: **username and password**.
+Data is **encrypted in transit** (HTTPS): Yes. Users can **request deletion**: Yes. **Delete account URL:** `https://www.nbdmusic.com/delete-account` (public page with the steps and what's deleted/kept). Account creation: **username and password**.
 
 Hosting, storage and email providers (Vercel, Neon, Resend) count as service providers, not "sharing".
 
