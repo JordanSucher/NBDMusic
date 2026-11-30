@@ -71,10 +71,11 @@ Create a real demo account on nbdmusic.com first (with a release uploaded, so re
 ### Content rating (IARC questionnaire)
 - Category: **All Other App Types** (it's a music app, not a game)
 - Violence / sexuality / language / controlled substances / gambling (as content *you* provide): **No**
+- Allows public sharing of nudity: **No** · Allows public sharing of graphic violence: **No** (both banned by the Terms of Use, enforced via report/block)
 - **Users can interact or exchange content: Yes** (user-uploaded music, lyrics, descriptions, playlists)
 - Shares user's location: No · Digital purchases: No · Unrestricted internet: No
 
-User-generated music and lyrics can contain anything, so expect a **Teen / 12+** style rating.
+Expect a **Teen / 12+** style rating. (Answering "yes" to nudity or graphic violence gives Mature 17+.)
 
 ### Target audience
 Terms of Use say 13+. Choose **13–15, 16–17, 18+**, or only **18+** to keep review simpler (under-18 audiences get extra scrutiny for apps with user content). Do **not** select under 13. Answer "No" to "appeal to children".

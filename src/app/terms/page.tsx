@@ -36,7 +36,8 @@ export default function TermsPage() {
       <ul>
         <li>harasses, bullies, threatens or encourages violence against anyone;</li>
         <li>attacks people based on race, ethnicity, religion, gender, sexual orientation, disability or similar traits;</li>
-        <li>is sexually explicit, or sexualises minors in any way;</li>
+        <li>contains nudity or sexually explicit material (including in artwork), or sexualises minors in any way;</li>
+        <li>shows graphic violence or gore (including in artwork);</li>
         <li>is spam, a scam, or impersonates someone else;</li>
         <li>infringes someone else&apos;s copyright or other rights;</li>
         <li>is illegal.</li>
